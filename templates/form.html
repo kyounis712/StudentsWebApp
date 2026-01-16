@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration Form</title>
+    <style>
+        /* Modern color palette */
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --background: #f0f9ff;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #d1d5db;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: linear-gradient(135deg, #dbeafe 0%, #f0f9ff 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+        }
+        
+        .card { 
+            background: var(--card-bg); 
+            padding: 40px; 
+            width: 100%;
+            max-width: 700px;
+            margin: 30px auto; 
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(79, 70, 229, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 { 
+            color: var(--primary); 
+            text-align: center; 
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-size: 16px; 
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--error);
+        }
+        
+        input, select { 
+            width: 100%; 
+            padding: 14px; 
+            font-size: 16px; 
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: #f9fafb;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            background: white;
+        }
+        
+        /* Subjects Grid Layout */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        /* Custom Round Checkbox Styling - FIXED VERSION */
+        .subject-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .subject-item:hover {
+            border-color: var(--primary-light);
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.1);
+        }
+        
+        /* Keep the actual checkbox visible but styled */
+        .subject-checkbox {
+            width: 22px;
+            height: 22px;
+            margin-right: 12px;
+            cursor: pointer;
+            position: relative;
+            opacity: 0.01; /* Almost invisible but still clickable */
+        }
+        
+        /* Custom checkbox design that overlays the real checkbox */
+        .custom-checkbox {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            background: white;
+            transition: all 0.3s ease;
+            pointer-events: none; /* Don't interfere with actual checkbox */
+        }
+        
+        /* When real checkbox is checked, style the custom one */
+        .subject-checkbox:checked + .custom-checkbox {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .subject-checkbox:checked + .custom-checkbox::after {
+            content: "✓";
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* Make sure clicking anywhere on the item checks the box */
+        .subject-item input[type="checkbox"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            margin: 0;
+            z-index: 1;
+        }
+        
+        .subject-label {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text);
+            margin-left: 34px; /* Space for checkbox */
+            cursor: pointer;
+        }
+        
+        /* Buttons Styling */
+        .buttons { 
+            margin-top: 40px; 
+            text-align: center;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 15px 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+        
+        .btn-reset {
+            background: white;
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+        
+        .btn-reset:hover {
+            background: #f9fafb;
+            border-color: var(--text-light);
+            transform: translateY(-2px);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .card {
+                padding: 30px 20px;
+                margin: 20px auto;
+            }
+            
+            .subjects-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .buttons {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+        }
+        
+        /* Form Validation Styles */
+        input:valid:not(:placeholder-shown) {
+            border-color: var(--success);
+        }
+        
+        input:invalid:not(:placeholder-shown) {
+            border-color: var(--error);
+        }
+        
+        .error-message {
+            color: var(--error);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        input:invalid:not(:placeholder-shown) ~ .error-message {
+            display: block;
+        }
+        
+        /* Subject counter */
+        .subjects-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .selected-count {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        /* Selected state for subject items */
+        .subject-item.selected {
+            border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.05);
+        }
+    </style>
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head>
+<body>
+    <div class="card">
+        <h1>🎓 Student Registration Form</h1>
+        <p class="subtitle">Complete the form below to register a new student</p>
+        
+        <form action="/register" method="POST" id="registrationForm">
+            <!-- Student Name -->
+            <div class="form-group">
+                <label class="required">👤 Student Name</label>
+                <input type="text" name="name" placeholder="Enter full name" required>
+            </div>
+            
+            <!-- Roll Number -->
+            <div class="form-group">
+                <label class="required">🔢 Roll Number</label>
+                <input type="number" name="roll" placeholder="Enter roll number" required>
+            </div>
+            
+            <!-- Class Selection -->
+            <div class="form-group">
+                <label class="required">🏫 Class</label>
+                <select name="class" required>
+                    <option value="">Select Class</option>
+                    <option>Class 1</option>
+                    <option>Class 2</option>
+                    <option>Class 3</option>
+                    <option>Class 4</option>
+                    <option>Class 5</option>
+                    <option>Class 6</option>
+                    <option>Class 7</option>
+                    <option>Class 8</option>
+                    <option>Class 9</option>
+                    <option>Class 10</option>
+                </select>
+            </div>
+            
+            <!-- Gender Selection -->
+            <div class="form-group">
+                <label class="required">⚤ Gender</label>
+                <select name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            
+            <!-- Subjects Section -->
+            <div class="form-group">
+                <div class="subjects-header">
+                    <label class="required">📚 Subjects (British Curriculum)</label>
+                    <span class="selected-count" id="selectedCount">0 selected</span>
+                </div>
+                <p style="color: var(--text-light); font-size: 14px; margin-bottom: 15px;">
+                    Select at least one subject (click anywhere on the subject card)
+                </p>
+                
+                <div class="subjects-grid">
+                    <!-- English -->
+                    <div class="subject-item" data-subject="English">
+                        <input type="checkbox" name="subjects" value="English" id="english" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="english" class="subject-label">English</label>
+                    </div>
+                    
+                    <!-- Mathematics -->
+                    <div class="subject-item" data-subject="Mathematics">
+                        <input type="checkbox" name="subjects" value="Mathematics" id="math" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="math" class="subject-label">Mathematics</label>
+                    </div>
+                    
+                    <!-- Urdu -->
+                    <div class="subject-item" data-subject="Urdu">
+                        <input type="checkbox" name="subjects" value="Urdu" id="urdu" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="urdu" class="subject-label">Urdu</label>
+                    </div>
+                    
+                    <!-- History -->
+                    <div class="subject-item" data-subject="History">
+                        <input type="checkbox" name="subjects" value="History" id="history" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="history" class="subject-label">History</label>
+                    </div>
+                    
+                    <!-- Drawing -->
+                    <div class="subject-item" data-subject="Drawing">
+                        <input type="checkbox" name="subjects" value="Drawing" id="drawing" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="drawing" class="subject-label">Drawing</label>
+                    </div>
+                    
+                    <!-- Physics -->
+                    <div class="subject-item" data-subject="Physics">
+                        <input type="checkbox" name="subjects" value="Physics" id="physics" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="physics" class="subject-label">Physics</label>
+                    </div>
+                    
+                    <!-- Biology -->
+                    <div class="subject-item" data-subject="Biology">
+                        <input type="checkbox" name="subjects" value="Biology" id="biology" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="biology" class="subject-label">Biology</label>
+                    </div>
+                    
+                    <!-- Chemistry -->
+                    <div class="subject-item" data-subject="Chemistry">
+                        <input type="checkbox" name="subjects" value="Chemistry" id="chemistry" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="chemistry" class="subject-label">Chemistry</label>
+                    </div>
+                    
+                    <!-- Computer Science -->
+                    <div class="subject-item" data-subject="Computer Science">
+                        <input type="checkbox" name="subjects" value="Computer Science" id="cs" class="subject-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <label for="cs" class="subject-label">Computer Science</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Buttons -->
+            <div class="buttons">
+                <button type="submit" class="btn btn-submit">
+                    ✅ Submit Registration
+                </button>
+                <button type="reset" class="btn btn-reset">
+                    🔄 Reset Form
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Update selected subjects counter
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('.subject-checkbox');
+            const counter = document.getElementById('selectedCount');
+            const subjectItems = document.querySelectorAll('.subject-item');
+            
+            function updateCounter() {
+                const checked = document.querySelectorAll('.subject-checkbox:checked').length;
+                counter.textContent = `${checked} selected`;
+                
+                // Update counter color based on selection
+                if (checked > 0) {
+                    counter.style.background = 'linear-gradient(135deg, #10b981 0%, #34d399 100%)';
+                } else {
+                    counter.style.background = '#ef4444';
+                }
+            }
+            
+            // Add event listeners to all checkboxes
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    updateCounter();
+                    // Update parent item style
+                    const parentItem = this.closest('.subject-item');
+                    if (this.checked) {
+                        parentItem.classList.add('selected');
+                    } else {
+                        parentItem.classList.remove('selected');
+                    }
+                });
+            });
+            
+            // Make entire subject item clickable
+            subjectItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    // Don't trigger if clicking on the actual checkbox or label
+                    if (e.target.type === 'checkbox' || e.target.tagName === 'LABEL') {
+                        return;
+                    }
+                    
+                    const checkbox = this.querySelector('.subject-checkbox');
+                    checkbox.checked = !checkbox.checked;
+                    
+                    // Trigger change event manually
+                    const event = new Event('change');
+                    checkbox.dispatchEvent(event);
+                });
+            });
+            
+            // Initialize counter and styles
+            checkboxes.forEach(checkbox => {
+                const parentItem = checkbox.closest('.subject-item');
+                if (checkbox.checked) {
+                    parentItem.classList.add('selected');
+                }
+            });
+            updateCounter();
+            
+            // Add visual feedback on form reset
+            document.querySelector('button[type="reset"]').addEventListener('click', function() {
+                // Clear selected styles
+                subjectItems.forEach(item => {
+                    item.classList.remove('selected');
+                });
+                
+                setTimeout(updateCounter, 10); // Update counter after reset
+                
+                // Show reset confirmation
+                const originalText = this.innerHTML;
+                this.innerHTML = '🔄 Form Cleared!';
+                this.style.background = '#10b981';
+                this.style.color = 'white';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.background = '';
+                    this.style.color = '';
+                }, 1500);
+            });
+            
+            // Form submission validation
+            document.getElementById('registrationForm').addEventListener('submit', function(e) {
+                const checkedSubjects = document.querySelectorAll('.subject-checkbox:checked').length;
+                
+                if (checkedSubjects === 0) {
+                    e.preventDefault();
+                    alert('⚠️ Please select at least one subject!');
+                    
+                    // Highlight subjects section
+                    const subjectsGrid = document.querySelector('.subjects-grid');
+                    subjectsGrid.style.animation = 'shake 0.5s';
+                    
+                    // Flash all subject items red
+                    subjectItems.forEach(item => {
+                        item.style.borderColor = '#ef4444';
+                        item.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.2)';
+                        
+                        setTimeout(() => {
+                            item.style.borderColor = '';
+                            item.style.boxShadow = '';
+                        }, 1000);
+                    });
+                    
+                    setTimeout(() => {
+                        subjectsGrid.style.animation = '';
+                    }, 500);
+                }
+            });
+            
+            // Add a simple visual feedback when checkbox is clicked
+            subjectItems.forEach(item => {
+                item.addEventListener('mousedown', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                
+                item.addEventListener('mouseup', function() {
+                    this.style.transform = '';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = '';
+                });
+            });
+        });
+        
+        // Add shake animation for error
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+            
+            /* Ensure checkboxes are properly positioned */
+            .subject-checkbox {
+                position: absolute !important;
+                width: 100% !important;
+                height: 100% !important;
+                left: 0 !important;
+                top: 0 !important;
+                margin: 0 !important;
+                opacity: 0 !important;
+                cursor: pointer !important;
+                z-index: 2 !important;
+            }
+            
+            /* Prevent label from interfering with checkbox clicks */
+            .subject-label {
+                cursor: pointer;
+                pointer-events: none;
+                z-index: 1;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
